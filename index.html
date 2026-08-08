@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>旅の指さし翻訳</title>
+<meta name="description" content="日本語から英語・フランス語・イタリア語・中国語へ。オフラインで使える旅行フレーズ帳PWA">
+<meta name="theme-color" content="#1a5fb4">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="指さし翻訳">
+<style>
+:root {
+  --bg: #f4f6fa;
+  --card: #ffffff;
+  --text: #1c2333;
+  --sub: #6b7385;
+  --accent: #1a5fb4;
+  --accent-soft: #e3ecf9;
+  --border: #e2e6ee;
+  --shadow: 0 1px 4px rgba(20,30,60,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151c;
+    --card: #1d222d;
+    --text: #eef1f7;
+    --sub: #9aa3b5;
+    --accent: #62a0ea;
+    --accent-soft: #24324a;
+    --border: #2c3341;
+    --shadow: 0 1px 4px rgba(0,0,0,.35);
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100%;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+header {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg);
+  padding: calc(10px + env(safe-area-inset-top)) 14px 8px;
+}
+h1 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+h1 .status { font-size: 11px; font-weight: 500; color: var(--sub); margin-left: auto; }
+.langbar { display: flex; gap: 6px; margin-top: 10px; }
+.langbar button {
+  flex: 1; padding: 9px 0; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+}
+.langbar button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.searchbox { margin-top: 10px; position: relative; }
+.searchbox input {
+  width: 100%; padding: 10px 14px 10px 36px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  font-size: 15px; outline: none;
+}
+.searchbox::before { content: "🔍"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; opacity: .6; }
+.cats {
+  display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.cats::-webkit-scrollbar { display: none; }
+.cats button {
+  flex-shrink: 0; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.cats button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+main { padding: 4px 14px; max-width: 640px; margin: 0 auto; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 13px 14px; margin-bottom: 10px; box-shadow: var(--shadow);
+  cursor: pointer; display: flex; align-items: center; gap: 10px;
+}
+.card .txt { flex: 1; min-width: 0; }
+.card .ja { font-size: 13px; color: var(--sub); margin-bottom: 4px; }
+.card .tr { font-size: 17px; font-weight: 700; line-height: 1.35; }
+.card .rd { font-size: 12px; color: var(--sub); margin-top: 3px; }
+.card .speak {
+  flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%;
+  border: none; background: var(--accent-soft); color: var(--accent);
+  font-size: 17px; cursor: pointer;
+}
+.section-title { font-size: 13px; font-weight: 700; color: var(--sub); margin: 16px 2px 8px; }
+.empty { text-align: center; color: var(--sub); padding: 40px 0; font-size: 14px; }
+/* 自由入力 */
+.free {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow);
+}
+.free textarea {
+  width: 100%; min-height: 64px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg); color: var(--text); font-size: 15px; padding: 10px; resize: vertical;
+  font-family: inherit; outline: none;
+}
+.free .row { display: flex; gap: 8px; margin-top: 10px; }
+.free button {
+  flex: 1; padding: 11px 0; border-radius: 10px; border: none;
+  background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.free button:disabled { opacity: .5; }
+.free .result {
+  margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--accent-soft);
+  font-size: 17px; font-weight: 700; line-height: 1.4; display: none;
+}
+.free .note { font-size: 11px; color: var(--sub); margin-top: 8px; }
+/* フルスクリーン表示 */
+#big {
+  position: fixed; inset: 0; z-index: 50; background: var(--card);
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; text-align: center; cursor: pointer;
+}
+#big.show { display: flex; }
+#big .btr { font-size: min(11vw, 64px); font-weight: 800; line-height: 1.25; word-break: break-word; }
+#big .bja { font-size: 16px; color: var(--sub); margin-top: 22px; }
+#big .brd { font-size: 15px; color: var(--sub); margin-top: 8px; }
+#big .bspeak {
+  margin-top: 28px; width: 64px; height: 64px; border-radius: 50%; border: none;
+  background: var(--accent); color: #fff; font-size: 26px; cursor: pointer;
+}
+#big .close { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 18px; font-size: 15px; color: var(--sub); }
+footer { text-align: center; color: var(--sub); font-size: 11px; padding: 18px 0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧭 旅の指さし翻訳 <span class="status" id="status"></span></h1>
+  <div class="langbar" id="langbar"></div>
+  <div class="searchbox"><input type="search" id="search" placeholder="フレーズを検索（例: トイレ、ビール）"></div>
+  <div class="cats" id="cats"></div>
+</header>
+<main>
+  <div id="freewrap"></div>
+  <div id="list"></div>
+  <footer>タップで特大表示（相手に見せる用）／🔊で音声再生</footer>
+</main>
+
+<div id="big">
+  <span class="close">タップで閉じる ✕</span>
+  <div class="btr" id="bigTr"></div>
+  <div class="brd" id="bigRd"></div>
+  <div class="bja" id="bigJa"></div>
+  <button class="bspeak" id="bigSpeak">🔊</button>
+</div>
+
+<script src="./phrases.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
